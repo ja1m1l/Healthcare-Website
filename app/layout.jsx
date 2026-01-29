@@ -1,6 +1,7 @@
 import "./globals.css"
 import { Inter } from "next/font/google"
 import { Providers } from "./providers"
+import { AuthProvider } from "@/hooks/use-auth"
 import Header from "../components/header"
 import Footer from "../components/footer"
 import Sidebar from "../components/sidebar"
@@ -23,19 +24,21 @@ export default function RootLayout({ children }) {
     </head>
       <body className={`${inter.className} min-h-screen flex flex-col smooth-colors bg-background`}>
         <Providers>
-          <NavProvider>
-            <Header />
-            <div className="flex-1 flex">
-              <aside className="hidden lg:block sticky top-14 self-start h-[calc(100vh-7rem)]">
-                <Sidebar />
-              </aside>
-              <main className="flex-1 min-w-0">
-                <div className="container mx-auto px-4 py-6">{children}</div>
-              </main>
-            </div>
-            <Footer />
-            <SpeedInsights />
-          </NavProvider>
+          <AuthProvider>
+            <NavProvider>
+              <Header />
+              <div className="flex-1 flex">
+                <aside className="hidden lg:block sticky top-14 self-start h-[calc(100vh-7rem)]">
+                  <Sidebar />
+                </aside>
+                <main className="flex-1 min-w-0">
+                  <div className="container mx-auto px-4 py-6">{children}</div>
+                </main>
+              </div>
+              <Footer />
+              <SpeedInsights />
+            </NavProvider>
+          </AuthProvider>
         </Providers>
       </body>
     </html>

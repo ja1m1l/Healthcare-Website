@@ -7,14 +7,14 @@ import { Moon, Sun, ShoppingCart, LogOut } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import MobileNav from "./mobile-nav"
-import { useMobile } from "@/hooks/use-mobile"
+import { useIsMobile } from "@/hooks/use-mobile"
 import { useRouter } from "next/navigation"
 
 export default function Header() {
   const [mounted, setMounted] = useState(false)
   const [user, setUser] = useState(null)
   const { theme, setTheme } = useTheme()
-  const isMobile = useMobile()
+  const isMobile = useIsMobile()
   const router = useRouter()
 
   useEffect(() => {
