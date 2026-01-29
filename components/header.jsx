@@ -63,72 +63,77 @@ export default function Header() {
   if (!mounted) return null
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b-4 border-teal-400/50 bg-gradient-to-r from-slate-800 via-teal-700 to-slate-800 text-white h-14 shadow-2xl shadow-teal-600/40">
-      <div className="container mx-auto px-4 h-full">
-        <div className="flex h-full items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Link href="/" className="flex items-center gap-2 hover:opacity-90 transition-opacity">
-              <span className="font-bold text-lg drop-shadow-lg bg-gradient-to-r from-cyan-300 via-teal-300 to-blue-300 bg-clip-text text-transparent">
-                Healthify
-              </span>
-            </Link>
-          </div>
+    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 shadow-sm">
+      <div className="container mx-auto px-4 h-16 flex items-center">
+        <div className="flex items-center gap-6">
+          <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-teal-600 flex items-center justify-center">
+              <span className="text-white font-bold text-lg">H</span>
+            </div>
+            <span className="font-semibold text-xl bg-gradient-to-r from-blue-600 to-teal-600 bg-clip-text text-transparent">
+              Healthify
+            </span>
+          </Link>
+        </div>
 
-          <div className="flex items-center gap-2 sm:gap-4">
-            {!isMobile && (
-              <>
+        <div className="flex-1" />
+
+        <div className="flex items-center gap-2">
+          {!isMobile && (
+            <>
+              <Button
+                size="icon"
+                aria-label="Toggle Theme"
+                variant="ghost"
+                className="h-9 w-9"
+                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              >
+                {theme === "dark" ? (
+                  <Sun className="h-4 w-4" />
+                ) : (
+                  <Moon className="h-4 w-4" />
+                )}
+                <span className="sr-only">Toggle Theme</span>
+              </Button>
+
+              <Link href="/store/checkout">
                 <Button
                   size="icon"
-                  aria-label="Toggle Theme"
-                  className="w-9 px-0 bg-white/15 hover:bg-white/30 border-2 border-white/40 text-white transition-all"
-                  onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                  aria-label="Cart"
+                  variant="ghost"
+                  className="h-9 w-9"
                 >
-                  {theme === "dark" ? (
-                    <Sun className="h-[1.2rem] w-[1.2rem]" />
-                  ) : (
-                    <Moon className="h-[1.2rem] w-[1.2rem]" />
-                  )}
-                  <span className="sr-only">Toggle Theme</span>
+                  <ShoppingCart className="h-4 w-4" />
                 </Button>
+              </Link>
 
-                <Link href="/store/checkout">
-                  <Button
-                    size="icon"
-                    aria-label="Cart"
-                    className="bg-white/15 hover:bg-white/30 border-2 border-white/40 text-white transition-all"
-                  >
-                    <ShoppingCart className="h-[1.2rem] w-[1.2rem]" />
-                  </Button>
-                </Link>
-
-                {user ? (
-                  <>
-                    <span className="text-sm font-semibold hidden sm:inline drop-shadow-lg bg-gradient-to-r from-yellow-300 to-amber-300 bg-clip-text text-transparent">
-                      Welcome, {user.name}!
+              {user ? (
+                <>
+                  <div className="flex items-center gap-2 pl-2 border-l border-border">
+                    <span className="text-sm text-muted-foreground hidden sm:inline">
+                      {user.name}
                     </span>
                     <Button
                       size="sm"
+                      variant="outline"
                       onClick={handleLogout}
-                      className="flex items-center gap-2 bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white border-0 shadow-lg shadow-red-600/40 font-semibold"
+                      className="gap-2"
                     >
                       <LogOut className="h-4 w-4" />
-                      Logout
+                      <span className="hidden sm:inline">Logout</span>
                     </Button>
-                  </>
-                ) : (
-                  <Link href="/auth/signin">
-                    <Button
-                      size="sm"
-                      className="bg-white/15 hover:bg-white/30 border-2 border-white/40 text-white transition-all font-semibold"
-                    >
-                      Sign in
-                    </Button>
-                  </Link>
-                )}
-              </>
-            )}
-            {isMobile && <MobileNav />}
-          </div>
+                  </div>
+                </>
+              ) : (
+                <Link href="/auth/signin">
+                  <Button size="sm" variant="default">
+                    Sign in
+                  </Button>
+                </Link>
+              )}
+            </>
+          )}
+          {isMobile && <MobileNav />}
         </div>
       </div>
     </header>

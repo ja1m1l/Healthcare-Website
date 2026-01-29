@@ -84,7 +84,7 @@ export default function Sidebar() {
   return (
     <nav
       className={cn(
-        "rounded-lg border-3 border-teal-400/50 bg-gradient-to-b from-card to-card/80 text-card-foreground p-2 smooth-transform shadow-xl shadow-teal-500/20 transition-all duration-500 ease-in-out",
+        "rounded-lg border border-border/50 card-medical card-medical-hover text-card-foreground p-2 smooth-transform transition-all duration-300 ease-in-out",
         collapsed ? "w-16" : "w-[240px]",
       )}
       aria-label="Primary"
@@ -95,7 +95,8 @@ export default function Sidebar() {
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           onClick={toggle}
-          className="h-8 w-8 bg-gradient-to-r from-teal-500 to-cyan-500 text-white hover:shadow-lg hover:shadow-teal-500/40 border-2 border-teal-400/50 transition-all duration-300 hover:scale-110"
+          variant="outline"
+          className="h-8 w-8 hover:bg-muted transition-all duration-200"
         >
           {collapsed ? (
             <ChevronRight className="h-4 w-4 transition-transform duration-300" />
@@ -116,12 +117,12 @@ export default function Sidebar() {
                 className={cn(
                   "group flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-all duration-300 border-2",
                   active
-                    ? `bg-gradient-to-r ${color} text-white font-medium shadow-lg shadow-teal-500/40 border-white/30 scale-105`
-                    : `hover:bg-gradient-to-r hover:from-blue-500/10 hover:to-pink-500/10 text-muted-foreground hover:text-foreground border-transparent hover:border-blue-400/30 hover:scale-105 ${textColor}`,
+                    ? `bg-primary text-primary-foreground font-medium shadow-sm border-primary`
+                    : `hover:bg-muted text-muted-foreground hover:text-foreground border-transparent`,
                 )}
                 title={collapsed ? label : undefined}
               >
-                <Icon className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:rotate-6" />
+                <Icon className="h-4 w-4 shrink-0" />
                 <span
                   className={cn(
                     "truncate transition-all duration-300",

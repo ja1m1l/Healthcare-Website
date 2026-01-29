@@ -1,6 +1,8 @@
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import Link from "next/link"
 
 const features = [
   {
@@ -60,116 +62,157 @@ const values = [
 
 export default function AboutPage() {
   return (
-    <div className="space-y-10">
-      <div className="text-center space-y-3">
-        <h1 className="text-4xl font-bold bg-gradient-to-r from-teal-600 via-cyan-600 to-blue-600 bg-clip-text text-transparent">
-          Welcome to Healthify
-        </h1>
-        <p className="text-muted-foreground max-w-2xl mx-auto">
-          Healthify is your unified healthcare companion. Explore medicines, check symptoms, read disease information,
-          consult an AI assistant, and purchase essentials with secure checkout. Built for clarity, speed, and privacy.
-        </p>
+    <div className="space-y-16">
+      <div className="text-center space-y-6 max-w-4xl mx-auto">
+        <div className="space-y-4">
+          <h1 className="text-5xl font-bold tracking-tight text-foreground">
+            Welcome to Healthify
+          </h1>
+          <p className="text-xl text-muted-foreground leading-relaxed">
+            Your unified healthcare companion. Explore medicines, check symptoms, read disease information,
+            consult an AI assistant, and purchase essentials with secure checkout.
+          </p>
+        </div>
+        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <Link href="/medicines">
+            <Button size="lg" className="gap-2">
+              <span>Explore Medicines</span>
+            </Button>
+          </Link>
+          <Link href="/symptoms">
+            <Button size="lg" variant="outline">
+              Check Symptoms
+            </Button>
+          </Link>
+        </div>
       </div>
 
-      <section className="space-y-4">
-        <h2 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-          What you can do
-        </h2>
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {features.map((f) => {
-            const borderColor = f.color.split(" ")[0]
-            const textColor = f.color.split(" text-")[1]
-            return (
-              <Card
-                key={f.title}
-                className={`smooth-colors hover:shadow-lg transition-all duration-300 border-2 bg-gradient-to-br from-card to-card/80 ${borderColor.replace("border", "border")}-400/50`}
-              >
-                <CardHeader>
-                  <CardTitle
-                    className={`text-base font-bold bg-gradient-to-r ${textColor === "blue-600" ? "from-blue-600 to-cyan-600" : textColor === "green-600" ? "from-green-600 to-emerald-600" : textColor === "purple-600" ? "from-purple-600 to-pink-600" : textColor === "pink-600" ? "from-pink-600 to-red-600" : textColor === "red-600" ? "from-red-600 to-orange-600" : "from-amber-600 to-yellow-600"} bg-clip-text text-transparent drop-shadow-sm`}
-                  >
-                    {f.title}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="text-sm text-muted-foreground">{f.desc}</CardContent>
-              </Card>
-            )
-          })}
+      <section className="space-y-8">
+        <div className="text-center space-y-2">
+          <h2 className="text-3xl font-bold tracking-tight">Features</h2>
+          <p className="text-muted-foreground">Everything you need for your healthcare journey</p>
         </div>
-      </section>
-
-      <section className="grid gap-6 md:grid-cols-2">
-        <Card className="smooth-colors border-2 border-cyan-400/50 bg-gradient-to-br from-cyan-500/5 to-blue-500/5">
-          <CardHeader>
-            <CardTitle className="text-cyan-600 dark:text-cyan-400">How it works</CardTitle>
-          </CardHeader>
-          <CardContent className="text-sm text-muted-foreground space-y-2">
-            <p>Use the left sidebar on desktop or the slide‑out menu on mobile to navigate between pages.</p>
-            <ol className="list-decimal pl-5 space-y-1">
-              <li>Browse Medicines, Symptoms, Diseases, or AI tools.</li>
-              <li>Add items from Store, then proceed to Checkout for payment and billing.</li>
-              <li>Create an account from the Sign In page to keep your orders associated with your email.</li>
-            </ol>
-          </CardContent>
-        </Card>
-
-        <Card className="smooth-colors border-2 border-purple-400/50 bg-gradient-to-br from-purple-500/5 to-pink-500/5">
-          <CardHeader>
-            <CardTitle className="text-purple-600 dark:text-purple-400">Technology & Data</CardTitle>
-          </CardHeader>
-          <CardContent className="text-sm text-muted-foreground space-y-2">
-            <ul className="list-disc pl-5 space-y-1">
-              <li>Next.js App Router with shared layout and sticky sidebar.</li>
-              <li>Postgres for user accounts and orders.</li>
-              <li>Accessible color palette and smooth transitions for a calm healthcare feel.</li>
-            </ul>
-          </CardContent>
-        </Card>
-      </section>
-
-      <section className="space-y-4">
-        <h2 className="text-2xl font-bold bg-gradient-to-r from-green-600 to-teal-600 bg-clip-text text-transparent">
-          Our values
-        </h2>
-        <div className="grid gap-4 md:grid-cols-2">
-          {values.map((v) => (
-            <Card key={v.title} className={`smooth-colors border-2 ${v.color}`}>
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {features.map((f) => (
+            <Card
+              key={f.title}
+              className="group hover:shadow-lg transition-all duration-300 border-0 shadow-sm card-medical card-medical-hover"
+            >
               <CardHeader>
-                <CardTitle className={`text-base ${v.color.split(" text-")[1]}`}>{v.title}</CardTitle>
+                <div className="icon-container">
+                  <span className="text-white font-bold text-lg">
+                    {f.title.charAt(0)}
+                  </span>
+                </div>
+                <CardTitle className="text-lg font-semibold">{f.title}</CardTitle>
               </CardHeader>
-              <CardContent className="text-sm text-muted-foreground">{v.desc}</CardContent>
+              <CardContent>
+                <p className="text-muted-foreground leading-relaxed">{f.desc}</p>
+              </CardContent>
             </Card>
           ))}
         </div>
       </section>
 
-      <section className="rounded-lg border-3 border-teal-400/50 p-6 bg-gradient-to-br from-teal-500/5 to-cyan-500/5 text-card-foreground">
-        <h2 className="text-xl font-bold bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent mb-2">
-          FAQ
-        </h2>
-        <div className="text-sm text-muted-foreground space-y-3">
-          <p>
-            <span className="font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">
-              Is this medical advice?
-            </span>{" "}
-            No. Healthify provides general information only. Always consult a licensed professional for medical advice.
-          </p>
-          <p>
-            <span className="font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-              How is my data stored?
-            </span>{" "}
-            Accounts and orders are stored securely in Postgres. We keep only what's needed to operate the site.
-          </p>
-          <p>
-            <span className="font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
-              How do I sign in?
-            </span>{" "}
-            Use the full‑page sign in at{" "}
-            <code className="rounded bg-gradient-to-r from-orange-500/10 to-red-500/10 border border-orange-400/30 px-1 py-0.5 text-orange-600 dark:text-orange-400">
-              /auth/signin
-            </code>
-            . After authentication, you'll be redirected to the main page.
-          </p>
+      <section className="grid gap-8 lg:grid-cols-2">
+        <Card className="border-0 shadow-sm card-medical card-medical-hover transition-all duration-300">
+          <CardHeader>
+            <CardTitle className="text-xl font-semibold">How it works</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-muted-foreground">
+              Navigate easily using the sidebar on desktop or the menu on mobile.
+            </p>
+            <ol className="space-y-3">
+              <li className="flex gap-3">
+                <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary text-primary-foreground text-sm flex items-center justify-center font-semibold">1</span>
+                <span className="text-muted-foreground">Browse Medicines, Symptoms, Diseases, or AI tools</span>
+              </li>
+              <li className="flex gap-3">
+                <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary text-primary-foreground text-sm flex items-center justify-center font-semibold">2</span>
+                <span className="text-muted-foreground">Add items from Store, then proceed to Checkout</span>
+              </li>
+              <li className="flex gap-3">
+                <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary text-primary-foreground text-sm flex items-center justify-center font-semibold">3</span>
+                <span className="text-muted-foreground">Create an account to track your orders</span>
+              </li>
+            </ol>
+          </CardContent>
+        </Card>
+
+        <Card className="border-0 shadow-sm card-medical card-medical-hover transition-all duration-300">
+          <CardHeader>
+            <CardTitle className="text-xl font-semibold">Technology & Data</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <ul className="space-y-3">
+              <li className="flex items-center gap-3">
+                <div className="w-2 h-2 rounded-full bg-green-500" />
+                <span className="text-muted-foreground">Next.js App Router with modern routing</span>
+              </li>
+              <li className="flex items-center gap-3">
+                <div className="w-2 h-2 rounded-full bg-blue-500" />
+                <span className="text-muted-foreground">Secure Postgres for user data and orders</span>
+              </li>
+              <li className="flex items-center gap-3">
+                <div className="w-2 h-2 rounded-full bg-purple-500" />
+                <span className="text-muted-foreground">Clean, accessible design system</span>
+              </li>
+            </ul>
+          </CardContent>
+        </Card>
+      </section>
+
+      <section className="space-y-8">
+        <div className="text-center space-y-2">
+          <h2 className="text-3xl font-bold tracking-tight">Our Values</h2>
+          <p className="text-muted-foreground">What guides everything we do</p>
+        </div>
+        <div className="grid gap-6 md:grid-cols-2">
+          {values.map((v) => (
+            <Card key={v.title} className="border-0 shadow-sm bg-amber-50/30 backdrop-blur-sm hover:bg-amber-50/50 transition-all duration-300">
+              <CardHeader>
+                <CardTitle className="text-lg font-semibold flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-teal-600 flex items-center justify-center">
+                    <span className="text-white font-bold text-sm">
+                      {v.title.charAt(0)}
+                    </span>
+                  </div>
+                  {v.title}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-muted-foreground">{v.desc}</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      <section className="border-t pt-16">
+        <div className="text-center space-y-6 max-w-2xl mx-auto">
+          <h2 className="text-2xl font-bold">Frequently Asked Questions</h2>
+          <div className="space-y-6 text-left">
+            <div className="space-y-2">
+              <h3 className="font-semibold">Is this medical advice?</h3>
+              <p className="text-muted-foreground text-sm">
+                No. Healthify provides general information only. Always consult a licensed professional for medical advice.
+              </p>
+            </div>
+            <div className="space-y-2">
+              <h3 className="font-semibold">How is my data stored?</h3>
+              <p className="text-muted-foreground text-sm">
+                Accounts and orders are stored securely in Postgres. We keep only what's needed to operate the site.
+              </p>
+            </div>
+            <div className="space-y-2">
+              <h3 className="font-semibold">How do I sign in?</h3>
+              <p className="text-muted-foreground text-sm">
+                Use the sign-in page at <code className="bg-muted px-2 py-1 rounded text-xs">/auth/signin</code>. 
+                After authentication, you'll be redirected to the main page.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
     </div>

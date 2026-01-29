@@ -10,7 +10,7 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
+  --primary: oklch(0.484 0.133 254.1); /* Medical Blue */
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
@@ -19,7 +19,7 @@
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
@@ -31,20 +31,22 @@
   --radius: 0.625rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary: oklch(0.484 0.133 254.1);
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.97 0 0);
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
 
-  /* New vibrant colors */
-  --blue-accent: 217 91% 60%;
-  --pink-accent: 340 82% 52%;
-  --red-accent: 0 84% 60%;
-  --purple-accent: 270 70% 50%;
-  --cyan-accent: 188 94% 50%;
-  --lime-accent: 82 65% 51%;
+  /* Natural Medical Colors */
+  --medical-blue: 254.1 73.2% 48.4%;
+  --medical-teal: 174.1 58.8% 51.2%;
+  --medical-green: 142.1 58.6% 45.3%;
+  --medical-sage: 150.4 31.2% 56.7%;
+  --medical-sky: 199.4 89.2% 65.7%;
+  --medical-lavender: 251.1 43.3% 77.5%;
+  --medical-cream: 58.3 39.1% 93.9%;
+  --medical-soft-gray: 220 8.9% 96.7%;
 }
 
 .dark {
@@ -54,8 +56,8 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.145 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.985 0 0);
-  --primary-foreground: oklch(0.205 0 0);
+  --primary: oklch(0.647 0.194 254.1); /* Lighter medical blue for dark mode */
+  --primary-foreground: oklch(0.145 0 0);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
@@ -72,22 +74,24 @@
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
+  --sidebar: oklch(0.145 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.647 0.194 254.1);
+  --sidebar-primary-foreground: oklch(0.145 0 0);
   --sidebar-accent: oklch(0.269 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(0.269 0 0);
   --sidebar-ring: oklch(0.439 0 0);
 
-  /* Vibrant colors for dark mode */
-  --blue-accent: 217 91% 70%;
-  --pink-accent: 340 82% 65%;
-  --red-accent: 0 84% 70%;
-  --purple-accent: 270 70% 65%;
-  --cyan-accent: 188 94% 65%;
-  --lime-accent: 82 65% 60%;
+  /* Natural Medical Colors for dark mode */
+  --medical-blue: 254.1 73.2% 58.4%;
+  --medical-teal: 174.1 58.8% 61.2%;
+  --medical-green: 142.1 58.6% 55.3%;
+  --medical-sage: 150.4 31.2% 66.7%;
+  --medical-sky: 199.4 89.2% 75.7%;
+  --medical-lavender: 251.1 43.3% 87.5%;
+  --medical-cream: 58.3 39.1% 83.9%;
+  --medical-soft-gray: 220 8.9% 86.7%;
 }
 
 @theme inline {
@@ -141,50 +145,148 @@
 
 @layer components {
   .smooth-colors {
-    @apply transition-colors;
+    @apply transition-colors duration-200;
   }
   .smooth-transform {
-    @apply transition-transform;
+    @apply transition-transform duration-200;
   }
 
-  /* Gradient text utilities */
-  .text-gradient {
-    @apply bg-gradient-to-r bg-clip-text text-transparent;
+  /* Modern card styles */
+  .card-modern {
+    @apply border-0 shadow-sm bg-card/50 backdrop-blur-sm;
   }
 
-  .text-blue-accent {
-    color: hsl(var(--blue-accent));
+  .card-modern-hover {
+    @apply hover:shadow-lg transition-all duration-300;
   }
 
-  .text-pink-accent {
-    color: hsl(var(--pink-accent));
+  /* Medical card styles - using standard Tailwind colors */
+  .card-medical {
+    @apply border-0 shadow-sm bg-amber-50/30 backdrop-blur-sm;
   }
 
-  .text-red-accent {
-    color: hsl(var(--red-accent));
+  .card-medical-hover {
+    @apply hover:shadow-md hover:bg-amber-50/50 transition-all duration-300;
   }
 
-  .text-purple-accent {
-    color: hsl(var(--purple-accent));
+  /* Button styles */
+  .btn-primary-modern {
+    @apply bg-gradient-to-r from-blue-500 to-teal-600 hover:from-blue-600 hover:to-teal-700 text-white border-0 shadow-sm hover:shadow-md transition-all duration-200;
   }
 
-  .border-blue-accent {
-    border-color: hsl(var(--blue-accent));
+  .btn-medical {
+    @apply bg-gradient-to-r from-blue-500 to-teal-600 hover:from-blue-600 hover:to-teal-700 text-white border-0 shadow-sm hover:shadow-md transition-all duration-200;
   }
 
-  .border-pink-accent {
-    border-color: hsl(var(--pink-accent));
+  /* Layout improvements */
+  .container-modern {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
   }
 
-  .shadow-blue-accent {
-    box-shadow: 0 4px 12px hsla(217, 91%, 60%, 0.3);
+  /* Section spacing */
+  .section-spacing {
+    @apply py-12 lg:py-16;
   }
 
-  .shadow-pink-accent {
-    box-shadow: 0 4px 12px hsla(340, 82%, 52%, 0.3);
+  /* Icon container */
+  .icon-container {
+    @apply w-12 h-12 rounded-lg flex items-center justify-center text-white shadow-sm;
+    background: linear-gradient(135deg, #3b82f6, #14b8a6);
   }
 
-  .shadow-purple-accent {
-    box-shadow: 0 4px 12px hsla(270, 70%, 50%, 0.3);
+  .icon-container-sm {
+    @apply w-8 h-8 rounded-lg flex items-center justify-center text-white;
+    background: linear-gradient(135deg, #3b82f6, #14b8a6);
+  }
+
+  /* Text improvements */
+  .text-gradient-primary {
+    @apply bg-gradient-to-r from-blue-600 to-teal-600 bg-clip-text text-transparent;
+  }
+
+  .text-medical-blue {
+    @apply text-blue-600;
+  }
+
+  .text-medical-teal {
+    @apply text-teal-600;
+  }
+
+  .text-medical-green {
+    @apply text-green-600;
+  }
+
+  .text-medical-sage {
+    @apply text-lime-600;
+  }
+
+  .text-medical-sky {
+    @apply text-sky-600;
+  }
+
+  .text-medical-lavender {
+    @apply text-purple-600;
+  }
+
+  /* Background colors */
+  .bg-medical-cream {
+    @apply bg-amber-50;
+  }
+
+  .bg-medical-soft-gray {
+    @apply bg-gray-50;
+  }
+
+  .bg-medical-sage {
+    @apply bg-lime-50;
+  }
+
+  /* Border colors */
+  .border-medical-blue {
+    @apply border-blue-400;
+  }
+
+  .border-medical-teal {
+    @apply border-teal-400;
+  }
+
+  .border-medical-sage {
+    @apply border-lime-400;
+  }
+
+  /* Modern focus styles */
+  .focus-modern {
+    @apply focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-background;
+  }
+
+  .focus-medical {
+    @apply focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 focus:ring-offset-background;
+  }
+
+  /* Subtle borders */
+  .border-subtle {
+    @apply border border-border/50;
+  }
+
+  /* Backdrop blur utilities */
+  .backdrop-blur-modern {
+    @apply backdrop-blur-sm bg-background/80;
+  }
+
+  /* Medical theme utilities */
+  .bg-medical-primary {
+    @apply bg-amber-50;
+  }
+
+  .bg-medical-secondary {
+    @apply bg-gray-50;
+  }
+
+  .text-medical-primary {
+    @apply text-blue-600;
+  }
+
+  .border-medical-primary {
+    @apply border-teal-400;
   }
 }

@@ -1,15 +1,18 @@
 export default function Footer() {
   return (
-    <footer className="w-full border-t-4 border-teal-400/50 bg-gradient-to-r from-slate-900 via-teal-900 to-slate-900 text-white h-14 smooth-colors shadow-2xl shadow-teal-600/30 mt-auto">
-      <div className="container mx-auto h-full px-4">
-        <div className="h-full flex items-center justify-between">
-          <div className="text-sm text-cyan-200 font-semibold" aria-hidden="true">
+    <footer className="w-full border-t border-border/50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 mt-auto">
+      <div className="container mx-auto px-4 py-6">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="text-sm text-muted-foreground">
             Health at Your Fingertips
           </div>
-          <div className="text-sm font-bold bg-gradient-to-r from-cyan-400 via-teal-400 to-blue-400 bg-clip-text text-transparent">
-            Healthify
+          <div className="flex items-center gap-2">
+            <div className="w-6 h-6 rounded bg-gradient-to-br from-blue-500 to-teal-600 flex items-center justify-center">
+              <span className="text-white font-bold text-xs">H</span>
+            </div>
+            <span className="font-semibold text-foreground">Healthify</span>
           </div>
-          <div className="text-sm text-cyan-200 font-semibold" aria-hidden="true">
+          <div className="text-sm text-muted-foreground">
             Stay Healthy
           </div>
         </div>

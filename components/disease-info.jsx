@@ -72,50 +72,76 @@ export default function DiseaseInfo() {
   }
 
   return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {DISEASES.map((d, idx) => {
         const isOpen = open.has(d.name)
-        const colors = [
-          "border-blue-400/40 bg-gradient-to-br from-blue-500/5 to-cyan-500/5 hover:shadow-lg hover:shadow-blue-500/20",
-          "border-pink-400/40 bg-gradient-to-br from-pink-500/5 to-red-500/5 hover:shadow-lg hover:shadow-pink-500/20",
-          "border-purple-400/40 bg-gradient-to-br from-purple-500/5 to-pink-500/5 hover:shadow-lg hover:shadow-purple-500/20",
-          "border-green-400/40 bg-gradient-to-br from-green-500/5 to-emerald-500/5 hover:shadow-lg hover:shadow-green-500/20",
-        ]
-        const colorClass = colors[idx % colors.length]
 
         return (
           <Card
             key={d.name}
-            className={`smooth-colors hover:shadow-md transition-all border-2 ${colorClass} group cursor-pointer`}
+            className="group hover:shadow-lg transition-all duration-300 border-0 shadow-sm card-medical card-medical-hover cursor-pointer overflow-hidden"
             onClick={() => toggle(d.name)}
             role="button"
             aria-expanded={isOpen}
             tabIndex={0}
             onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && toggle(d.name)}
           >
-            <CardHeader>
-              <CardTitle className="flex items-center justify-between">
-                <span>{d.name}</span>
-                <span className="text-xs text-muted-foreground">{isOpen ? "Hide" : "View"}</span>
-              </CardTitle>
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-teal-600 flex items-center justify-center flex-shrink-0">
+                    <span className="text-white font-bold text-sm">
+                      {d.name.charAt(0)}
+                    </span>
+                  </div>
+                  <CardTitle className="text-lg font-semibold leading-tight">
+                    {d.name}
+                  </CardTitle>
+                </div>
+                <div className="flex-shrink-0">
+                  <div className={`w-5 h-5 rounded-full border-2 border-muted-foreground/30 flex items-center justify-center transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}>
+                    <svg 
+                      className="w-3 h-3 text-muted-foreground" 
+                      fill="none" 
+                      stroke="currentColor" 
+                      viewBox="0 0 24 24"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
             </CardHeader>
-            <CardContent className="space-y-2">
-              <p className="text-sm text-muted-foreground">{d.info}</p>
+            <CardContent className="pt-0">
+              <p className="text-sm text-muted-foreground leading-relaxed mb-3">
+                {d.info}
+              </p>
               <div
                 className={cn(
-                  "overflow-hidden transition-all duration-300",
-                  "max-h-0 opacity-0 group-hover:max-h-40 group-hover:opacity-100",
-                  isOpen && "max-h-40 opacity-100",
+                  "overflow-hidden transition-all duration-300 ease-in-out",
+                  "max-h-0 opacity-0",
+                  isOpen && "max-h-96 opacity-100"
                 )}
               >
-                <p className="text-sm font-medium">Care tips:</p>
-                <ul className="list-disc pl-5 text-sm text-muted-foreground space-y-1">
-                  {d.care.map((c) => (
-                    <li key={c}>{c}</li>
-                  ))}
-                </ul>
+                <div className="pt-3 border-t border-border/50 space-y-3">
+                  <div className="flex items-center gap-2">
+                    <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center">
+                      <svg className="w-3 h-3 text-primary" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                    <p className="text-sm font-medium text-foreground">Care recommendations</p>
+                  </div>
+                  <ul className="space-y-2 ml-7">
+                    {d.care.map((c, i) => (
+                      <li key={i} className="text-sm text-muted-foreground flex items-start gap-2">
+                        <div className="w-1.5 h-1.5 rounded-full bg-muted-foreground/40 mt-2 flex-shrink-0" />
+                        <span>{c}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
-              <p className="text-xs text-muted-foreground"></p>
             </CardContent>
           </Card>
         )
