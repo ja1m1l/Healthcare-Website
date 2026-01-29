@@ -41,7 +41,7 @@ export default function MobileNav() {
           <>
             {/* Backdrop */}
             <motion.div
-              className="fixed inset-0 bg-black/40 z-50"
+              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -49,7 +49,7 @@ export default function MobileNav() {
             />
             {/* Panel */}
             <motion.aside
-              className="fixed left-0 top-0 bottom-0 w-72 bg-background border-r z-[60] p-3"
+              className="fixed left-0 top-0 bottom-0 w-72 bg-gradient-to-b from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 border-r-2 border-blue-200/50 dark:border-blue-800/50 shadow-2xl z-[60] p-3"
               initial={{ x: -320 }}
               animate={{ x: 0 }}
               exit={{ x: -320 }}
@@ -57,9 +57,9 @@ export default function MobileNav() {
               role="dialog"
               aria-modal="true"
             >
-              <div className="flex items-center justify-between px-1 py-1.5 border-b">
-                <div className="font-bold">Healthify</div>
-                <Button variant="ghost" size="icon" aria-label="Close" onClick={() => setOpen(false)}>
+              <div className="flex items-center justify-between px-3 py-3 border-b-2 border-blue-200/50 dark:border-blue-800/50 bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-900/50 dark:to-cyan-900/50">
+                <div className="font-bold text-lg bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">Healthify</div>
+                <Button variant="ghost" size="icon" aria-label="Close" onClick={() => setOpen(false)} className="hover:bg-blue-100 dark:hover:bg-blue-900/50">
                   <X className="h-5 w-5" />
                 </Button>
               </div>
@@ -73,10 +73,10 @@ export default function MobileNav() {
                           href={href}
                           onClick={() => setOpen(false)}
                           className={cn(
-                            "flex items-center gap-3 px-3 py-2 rounded-md text-sm smooth-colors",
+                            "flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium border-2 transition-all duration-200",
                             active
-                              ? "bg-primary text-primary-foreground"
-                              : "hover:bg-secondary hover:text-foreground text-muted-foreground",
+                              ? "bg-gradient-to-r from-blue-500 to-cyan-500 text-white border-blue-500 shadow-lg shadow-blue-500/30"
+                              : "hover:bg-gradient-to-r hover:from-blue-50 hover:to-cyan-50 hover:border-blue-300 dark:hover:from-blue-900/50 dark:hover:to-cyan-900/50 text-muted-foreground hover:text-foreground border-transparent dark:text-gray-300",
                           )}
                         >
                           <Icon className="h-4 w-4" />
