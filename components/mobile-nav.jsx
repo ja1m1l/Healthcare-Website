@@ -81,11 +81,12 @@ export default function MobileNav() {
           <>
             {/* Backdrop */}
             <motion.div
-              className="fixed inset-0 bg-black/80 backdrop-blur-lg z-[99999]"
+              className="fixed inset-0 bg-black bg-opacity-90 z-[99999]"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setOpen(false)}
+              style={{ backgroundColor: 'rgba(0, 0, 0, 0.9)' }}
             />
             {/* Panel */}
             <motion.aside
@@ -96,7 +97,11 @@ export default function MobileNav() {
               transition={{ duration: 0.25 }}
               role="dialog"
               aria-modal="true"
-              style={{ backgroundColor: 'rgb(255, 255, 255)' }}
+              style={{ 
+                backgroundColor: 'rgb(255, 255, 255)',
+                height: '100vh',
+                maxHeight: '100vh'
+              }}
             >
               <div className="flex items-center justify-between px-3 py-3 border-b-2 border-blue-200/50 dark:border-blue-800/50 bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-900/50 dark:to-cyan-900/50">
                 <div className="font-bold text-lg bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">Healthify</div>
