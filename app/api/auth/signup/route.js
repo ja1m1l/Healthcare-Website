@@ -41,7 +41,17 @@ export async function POST(req) {
       return NextResponse.json({ error: "Database error" }, { status: 500 });
     }
 
-    return NextResponse.json({ success: true, id, name, email })
+    const response = NextResponse.json({ success: true, id, name, email })
+
+    // Set an HttpOnly cookie with the user's ID
+    response.cookies.set("user", id, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production", // Use secure in production
+      maxAge: 60 * 60 * 24 * 7, // 1 week
+      path: "/",
+    })
+
+    return response
   } catch (error) {
     console.error("Error in signup:", error)
     return NextResponse.json({ error: "An unexpected error occurred", message: error.message }, { status: 500 })
