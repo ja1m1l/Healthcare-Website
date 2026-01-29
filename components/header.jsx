@@ -9,54 +9,27 @@ import Link from "next/link"
 import MobileNav from "./mobile-nav"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { useRouter } from "next/navigation"
+import { useAuth } from "@/hooks/use-auth"
+import { toast } from "sonner"
 
 export default function Header() {
   const [mounted, setMounted] = useState(false)
-  const [user, setUser] = useState(null)
   const { theme, setTheme } = useTheme()
   const isMobile = useIsMobile()
   const router = useRouter()
+  const { user, signOut } = useAuth()
 
   useEffect(() => {
     setMounted(true)
-    // Fetch user status from the API route
-    async function fetchUserStatus() {
-      try {
-        const res = await fetch("/api/auth/status", {
-          credentials: "include", // Essential to send HttpOnly cookie
-        })
-        if (res.ok) {
-          const data = await res.json()
-          if (data.isAuthenticated) {
-            setUser(data.user)
-          } else {
-            setUser(null)
-          }
-        } else {
-          setUser(null)
-        }
-      } catch (error) {
-        console.error("Error fetching user status:", error)
-        setUser(null)
-      }
-    }
-    fetchUserStatus()
-  }, []) // Empty dependency array means this runs once on mount
+  }, [])
 
   const handleLogout = async () => {
     try {
-      const res = await fetch("/api/auth/signout", {
-        method: "POST",
-        credentials: "include", // Essential to send HttpOnly cookie to be cleared
-      })
-      if (res.ok) {
-        setUser(null)
-        router.push("/")
-      } else {
-        console.error("Logout failed on server.")
-      }
+      await signOut()
+      toast.success("Logged out successfully")
+      router.push("/")
     } catch (error) {
-      console.error("Error during logout:", error)
+      toast.error("Failed to logout")
     }
   }
 
