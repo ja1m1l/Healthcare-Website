@@ -14,8 +14,15 @@ export async function POST(req) {
 
     let userId = null
     if (userEmail) {
-      const users = await sql`SELECT id FROM users WHERE email = ${userEmail} LIMIT 1`
-      if (users.length > 0) userId = users[0].id
+      const { data: users } = await supabase
+        .from('users')
+        .select('id')
+        .eq('email', userEmail)
+        .limit(1)
+      
+      if (users && users.length > 0) {
+        userId = users[0].id
+      }
     }
 
     const subtotal = Number(items.reduce((s, it) => s + it.price * (it.quantity || 1), 0))
@@ -25,15 +32,45 @@ export async function POST(req) {
     const orderStatus = "processing"
     const orderId = crypto.randomUUID()
 
-    await sql.begin(async (trx) => {
-      await trx`INSERT INTO orders (id, user_id, subtotal, shipping_cost, total_amount, shipping_address, payment_method, payment_status, order_status)
-                VALUES (${orderId}, ${userId}, ${subtotal}, ${shippingCost}, ${finalAmount}, ${shippingAddress}, ${paymentMethod}, ${paymentStatus}, ${orderStatus})`
-      for (const it of items) {
-        const itemId = crypto.randomUUID()
-        await trx`INSERT INTO order_items (id, order_id, item_id, name, price, quantity)
-                  VALUES (${itemId}, ${orderId}, ${it.id}, ${it.name}, ${it.price}, ${it.quantity || 1})`
+    // Insert order
+    const { error: orderError } = await supabase
+      .from('orders')
+      .insert({
+        id: orderId,
+        user_id: userId,
+        subtotal: subtotal,
+        shipping_cost: shippingCost,
+        total_amount: finalAmount,
+        shipping_address: shippingAddress,
+        payment_method: paymentMethod,
+        payment_status: paymentStatus,
+        order_status: orderStatus
+      })
+
+    if (orderError) {
+      console.error("Error inserting order:", orderError)
+      throw new Error("Failed to create order")
+    }
+
+    // Insert order items
+    for (const it of items) {
+      const itemId = crypto.randomUUID()
+      const { error: itemError } = await supabase
+        .from('order_items')
+        .insert({
+          id: itemId,
+          order_id: orderId,
+          item_id: it.id,
+          name: it.name,
+          price: it.price,
+          quantity: it.quantity || 1
+        })
+
+      if (itemError) {
+        console.error("Error inserting order item:", itemError)
+        throw new Error("Failed to create order item")
       }
-    })
+    }
 
     return NextResponse.json({ success: true, orderId, message: "Order placed successfully" })
   } catch (error) {

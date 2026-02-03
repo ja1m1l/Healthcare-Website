@@ -14,3 +14,7 @@ export function useMobile(breakpoint = 640) {
 
   return isMobile
 }
+
+export function useIsMobile(breakpoint = 640) {
+  return useMobile(breakpoint)
+}

@@ -7,10 +7,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast } from "sonner"
-// Removed: import { useAuth } from "@/hooks/use-auth" // No longer needed
-// Removed: import ProtectedRoute from "@/components/protected-route" // No longer needed
+import { useAuth } from "@/hooks/use-auth"
 
 function CheckoutContent() {
   const [cart, setCart] = useState([])
@@ -42,9 +43,15 @@ function CheckoutContent() {
   function updateQty(id, qty) {
     setCart((prev) => {
       const next = prev
-        .map((c) => (c.id === id ? { ...c, quantity: Math.max(1, qty) } : c))
+        .map((c) => (c.id === id ? { ...c, quantity: Math.max(0, qty) } : c))
         .filter((c) => c.quantity > 0)
       localStorage.setItem("cart", JSON.stringify(next))
+      
+      // Dispatch custom event for real-time updates asynchronously
+      setTimeout(() => {
+        window.dispatchEvent(new CustomEvent('cartUpdated', { detail: next }))
+      }, 0)
+      
       return next
     })
   }
@@ -79,6 +86,12 @@ function CheckoutContent() {
       localStorage.removeItem("shippingAddress")
       setCart([])
       setAddress("")
+      
+      // Dispatch cart updated event to notify header asynchronously
+      setTimeout(() => {
+        window.dispatchEvent(new CustomEvent('cartUpdated', { detail: [] }))
+      }, 0)
+      
       setTimeout(() => router.push("/orders"), 1000)
     } catch (err) {
       toast.error(err.message || "Checkout failed")
@@ -147,7 +160,7 @@ function CheckoutContent() {
             ) : (
               cart.map((c) => (
                 <div key={c.id} className="flex items-center justify-between gap-2">
-                  <div className="text-sm">
+                  <div className="text-sm flex-1">
                     <div className="font-medium">{c.name}</div>
                     <div className="text-muted-foreground">₹ {(c.price * c.quantity).toFixed(2)}</div>
                   </div>

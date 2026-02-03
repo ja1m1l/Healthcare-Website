@@ -101,11 +101,37 @@ export default function MedicineStore() {
         const cp = [...prev]
         cp[idx] = { ...cp[idx], quantity: cp[idx].quantity + 1 }
         console.log("Updated cart (existing item):", cp)
+        
+        // Dispatch custom event for real-time updates asynchronously
+        setTimeout(() => {
+          window.dispatchEvent(new CustomEvent('cartUpdated', { detail: cp }))
+        }, 0)
         return cp
       }
       const newCart = [...prev, { ...item, quantity: 1 }]
       console.log("Updated cart (new item):", newCart)
+      
+      // Dispatch custom event for real-time updates asynchronously
+      setTimeout(() => {
+        window.dispatchEvent(new CustomEvent('cartUpdated', { detail: newCart }))
+      }, 0)
       return newCart
+    })
+  }
+
+  const removeFromCart = (itemId) => {
+    console.log("Removing from cart:", itemId)
+    
+    setCart((prev) => {
+      const updatedCart = prev.filter((item) => item.id !== itemId)
+      console.log("Updated cart (item removed):", updatedCart)
+      
+      // Dispatch custom event for real-time updates asynchronously
+      setTimeout(() => {
+        window.dispatchEvent(new CustomEvent('cartUpdated', { detail: updatedCart }))
+      }, 0)
+      
+      return updatedCart
     })
   }
 

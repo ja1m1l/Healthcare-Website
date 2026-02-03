@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { supabase } from "@/lib/supabase"
+import { randomUUID } from "crypto"
 
 export async function POST(req) {
   try {
@@ -14,8 +15,20 @@ export async function POST(req) {
 
     let userId = null
     if (userEmail) {
-      const users = await sql`SELECT id FROM users WHERE email = ${userEmail} LIMIT 1`
-      if (users.length > 0) userId = users[0].id
+      const { data: users, error: userError } = await supabase
+        .from("users")
+        .select("id")
+        .eq("email", userEmail)
+        .limit(1)
+
+      if (userError) {
+        console.error("Error finding user for order:", userError)
+        return NextResponse.json({ error: "Failed to validate user" }, { status: 500 })
+      }
+
+      if (users && users.length > 0) {
+        userId = users[0].id
+      }
     }
 
     const subtotal = Number(items.reduce((s, it) => s + it.price * (it.quantity || 1), 0))
@@ -24,18 +37,43 @@ export async function POST(req) {
     const paymentStatus = paymentMethod === "cash" ? "pending" : "completed"
     const orderStatus = "processing"
 
-    const orderId = crypto.randomUUID()
+    const orderId = randomUUID()
 
-    await sql.begin(async (trx) => {
-      await trx`INSERT INTO orders (id, user_id, subtotal, shipping_cost, total_amount, shipping_address, payment_method, payment_status, order_status)
-                VALUES (${orderId}, ${userId}, ${subtotal}, ${shippingCost}, ${finalAmount}, ${shippingAddress}, ${paymentMethod}, ${paymentStatus}, ${orderStatus})`
+    const { error: orderError } = await supabase
+      .from("orders")
+      .insert({
+        id: orderId,
+        user_id: userId,
+        subtotal,
+        shipping_cost: shippingCost,
+        total_amount: finalAmount,
+        shipping_address: shippingAddress,
+        payment_method: paymentMethod,
+        payment_status: paymentStatus,
+        order_status: orderStatus,
+      })
 
-      for (const it of items) {
-        const itemId = crypto.randomUUID()
-        await trx`INSERT INTO order_items (id, order_id, item_id, name, price, quantity)
-                  VALUES (${itemId}, ${orderId}, ${it.id}, ${it.name}, ${it.price}, ${it.quantity || 1})`
+    if (orderError) {
+      console.error("Error inserting order:", orderError)
+      return NextResponse.json({ error: "Failed to create order" }, { status: 500 })
+    }
+
+    for (const it of items) {
+      const itemId = randomUUID()
+      const { error: itemError } = await supabase.from("order_items").insert({
+        id: itemId,
+        order_id: orderId,
+        item_id: it.id,
+        name: it.name,
+        price: it.price,
+        quantity: it.quantity || 1,
+      })
+
+      if (itemError) {
+        console.error("Error inserting order item:", itemError)
+        return NextResponse.json({ error: "Failed to create order item" }, { status: 500 })
       }
-    })
+    }
 
     return NextResponse.json({ success: true, orderId, message: "Order placed successfully" })
   } catch (error) {

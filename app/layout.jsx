@@ -19,9 +19,6 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
-    <head>
-        <script src="https://accounts.google.com/gsi/client" async defer></script>
-    </head>
       <body className={`${inter.className} min-h-screen flex flex-col smooth-colors bg-background`}>
         <Providers>
           <AuthProvider>

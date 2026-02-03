@@ -9,7 +9,13 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { toast } from "sonner"
-import OAuthButtons from "@/components/oauth-buttons"
+import { setUserCookie } from "@/lib/auth-utils"
+import { useAuth } from "@/hooks/use-auth"
+
+// Debug: Check if useAuth is available
+console.log('useAuth import:', typeof useAuth)
+
+const ADMIN_EMAIL = "jaimilpatel2005@gmail.com"
 
 function getSafeReturnTo(searchParams) {
   const raw = searchParams.get("returnTo") || "/"
@@ -25,49 +31,38 @@ export default function AuthSignInPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const returnTo = useMemo(() => getSafeReturnTo(searchParams), [searchParams])
+  
+  // Define login function directly to avoid hook issues
+  const login = (userData) => {
+    setUserCookie(userData)
+    localStorage.setItem("user", JSON.stringify(userData))
+    // Dispatch custom event to trigger immediate updates across components
+    window.dispatchEvent(new CustomEvent('authChange', { detail: { user: userData } }))
+  }
 
   const [loading, setLoading] = useState(false)
   const [mode, setMode] = useState("signin")
   const [formError, setFormError] = useState("")
+  const [checkedAdmin, setCheckedAdmin] = useState(false)
 
   useEffect(() => {
-    // Initialize Google Sign-In
-    if (window.google) {
-      window.google.accounts.id.initialize({
-        client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
-        callback: handleGoogleSignIn,
-      });
-
-      // Render the Google Sign-In button
-      window.google.accounts.id.renderButton(
-        document.getElementById("google-signin-button"),
-        {
-          theme: "outline",
-          size: "large",
-          width: "100%",
+    // Check if admin user is already logged in and redirect to dashboard
+    if (!checkedAdmin) {
+      const storedUser = localStorage.getItem("user")
+      if (storedUser) {
+        try {
+          const user = JSON.parse(storedUser)
+          if (user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+            router.replace("/admin")
+            return
+          }
+        } catch {
+          // Invalid stored user, continue to signin
         }
-      );
+      }
+      setCheckedAdmin(true)
     }
-  }, []);
-
-  async function handleGoogleSignIn(response) {
-    try {
-      const res = await fetch("/api/auth/oauth/google", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: response.credential }),
-        credentials: "include",
-      });
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error || "Google sign-in failed");
-
-      toast.success(`Welcome, ${data.name}!`);
-      router.replace(returnTo || "/");
-    } catch (err) {
-      toast.error(err.message);
-    }
-  }
+  }, [checkedAdmin, router])
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -95,6 +90,12 @@ export default function AuthSignInPage() {
       })
       const data = await res.json()
 
+      console.log("Sign-in - API Response:", data)
+      console.log("Sign-in - Response status:", res.status)
+      console.log("Sign-in - User email from API:", data.email)
+      console.log("Sign-in - ADMIN_EMAIL constant:", ADMIN_EMAIL)
+      console.log("Sign-in - Email comparison:", data.email === ADMIN_EMAIL)
+
       if (!res.ok) {
         const errorMsg = data?.error || "Authentication failed"
         setFormError(errorMsg)
@@ -105,7 +106,26 @@ export default function AuthSignInPage() {
       const successMsg = mode === "signup" ? `Account created! Welcome, ${data.name}!` : `Signed in as ${data.name}!`
       toast.success(successMsg)
 
-      router.replace(returnTo || "/");
+      // Store user data in localStorage and update AuthProvider state
+      const normalizedEmail = (data.email || "").trim()
+      const userData = {
+        id: data.id,
+        name: data.name,
+        email: normalizedEmail
+      }
+      
+      setUserCookie(userData)
+      login(userData) // This will immediately update the header
+
+      // Redirect admin to dashboard, others to homepage
+      if (normalizedEmail.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+        console.log("Sign-in: Redirecting admin to dashboard...")
+        console.log("Sign-in: User data being stored:", { id: data.id, name: data.name, email: data.email })
+        router.replace("/admin")
+      } else {
+        console.log("Sign-in: Redirecting regular user to homepage...")
+        router.replace(returnTo || "/")
+      }
     } catch (err) {
       const errorMsg = err.message || "Authentication failed"
       setFormError(errorMsg)
@@ -193,8 +213,6 @@ export default function AuthSignInPage() {
               </form>
             </TabsContent>
           </Tabs>
-
-          <OAuthButtons onSuccess={() => router.replace(returnTo || "/")} />
 
           <div className="text-xs text-muted-foreground text-center">
             After Authentication You'll Be Redirected To The Main Page

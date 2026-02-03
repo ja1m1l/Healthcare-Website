@@ -14,6 +14,7 @@ import { toast } from "sonner"
 
 export default function Header() {
   const [mounted, setMounted] = useState(false)
+  const [cartCount, setCartCount] = useState(0)
   const { theme, setTheme } = useTheme()
   const isMobile = useIsMobile()
   const router = useRouter()
@@ -21,13 +22,46 @@ export default function Header() {
 
   useEffect(() => {
     setMounted(true)
+    
+    // Load cart count from localStorage
+    const loadCartCount = () => {
+      try {
+        const cart = localStorage.getItem("cart")
+        if (cart) {
+          const cartItems = JSON.parse(cart)
+          const count = cartItems.reduce((total, item) => total + (item.quantity || 1), 0)
+          setCartCount(count)
+        }
+      } catch (error) {
+        console.error("Error loading cart count:", error)
+        setCartCount(0)
+      }
+    }
+
+    loadCartCount()
+
+    // Listen for cart changes
+    const handleCartChange = () => {
+      loadCartCount()
+    }
+
+    // Listen for storage events (for cross-tab updates)
+    window.addEventListener('storage', handleCartChange)
+    
+    // Custom event for cart updates within the same tab
+    window.addEventListener('cartUpdated', handleCartChange)
+
+    return () => {
+      window.removeEventListener('storage', handleCartChange)
+      window.removeEventListener('cartUpdated', handleCartChange)
+    }
   }, [])
 
   const handleLogout = async () => {
     try {
       await signOut()
       toast.success("Logged out successfully")
-      router.push("/")
+      // Page refresh is handled in the useAuth hook
     } catch (error) {
       toast.error("Failed to logout")
     }
@@ -74,9 +108,14 @@ export default function Header() {
                   size="icon"
                   aria-label="Cart"
                   variant="ghost"
-                  className="h-9 w-9"
+                  className="h-9 w-9 relative"
                 >
                   <ShoppingCart className="h-4 w-4" />
+                  {cartCount > 0 && (
+                    <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-semibold">
+                      {cartCount > 99 ? '99+' : cartCount}
+                    </span>
+                  )}
                 </Button>
               </Link>
 
