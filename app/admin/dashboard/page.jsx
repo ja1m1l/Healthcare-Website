@@ -118,6 +118,8 @@ export default function AdminDashboard() {
 
   const updateOrderStatus = async (orderId, newStatus) => {
     try {
+      console.log("Updating order:", orderId, "to status:", newStatus)
+      
       const response = await fetch(`/api/admin/orders/${orderId}`, {
         method: 'PATCH',
         headers: {
@@ -127,7 +129,13 @@ export default function AdminDashboard() {
         body: JSON.stringify({ status: newStatus }),
       })
 
-      if (!response.ok) throw new Error("Failed to update order")
+      console.log("Response status:", response.status)
+      
+      if (!response.ok) {
+        const errorData = await response.json()
+        console.error("Error response:", errorData)
+        throw new Error(errorData.error || "Failed to update order")
+      }
       
       // Update local state to reflect the change immediately
       setOrders(prevOrders => 

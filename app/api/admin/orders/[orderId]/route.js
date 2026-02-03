@@ -25,7 +25,7 @@ async function verifyAdminAuth(req) {
   }
 }
 
-export async function PATCH(req, { params }) {
+export async function GET(req, { params }) {
   try {
     // Verify admin authentication
     const admin = await verifyAdminAuth(req)
@@ -33,10 +33,84 @@ export async function PATCH(req, { params }) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const { orderId } = params
+    const { orderId } = await params
+
+    if (!orderId) {
+      return NextResponse.json({ error: "Order ID is required" }, { status: 400 })
+    }
+
+    // Fetch order details with user info
+    const { data: order, error: orderError } = await supabase
+      .from('orders')
+      .select(`
+        *,
+        users (
+          id,
+          name,
+          email
+        )
+      `)
+      .eq('id', orderId)
+      .single()
+
+    if (orderError) {
+      console.error("Error fetching order:", orderError)
+      if (orderError.code === 'PGRST116') {
+        return NextResponse.json({ error: "Order not found" }, { status: 404 })
+      }
+      return NextResponse.json({ error: "Failed to fetch order" }, { status: 500 })
+    }
+
+    // Fetch order items
+    const { data: orderItems, error: itemsError } = await supabase
+      .from('order_items')
+      .select('*')
+      .eq('order_id', orderId)
+
+    if (itemsError) {
+      console.error("Error fetching order items:", itemsError)
+      return NextResponse.json({ error: "Failed to fetch order items" }, { status: 500 })
+    }
+
+    return NextResponse.json({ 
+      success: true, 
+      order: {
+        ...order,
+        user_name: order.users?.name || null,
+        user_email: order.users?.email || null
+      },
+      orderItems: orderItems || []
+    })
+  } catch (error) {
+    console.error("Error in order details API:", error)
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
+  }
+}
+
+export async function PATCH(req, { params }) {
+  try {
+    console.log("PATCH request received")
+    
+    // Verify admin authentication
+    const admin = await verifyAdminAuth(req)
+    if (!admin) {
+      console.log("Unauthorized")
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    }
+
+    const { orderId } = await params
+    console.log("Order ID:", orderId)
+    
     const { status } = await req.json()
+    console.log("New status:", status)
+
+    if (!orderId) {
+      console.log("Missing orderId")
+      return NextResponse.json({ error: "Order ID is required" }, { status: 400 })
+    }
 
     if (!status) {
+      console.log("Missing status")
       return NextResponse.json({ error: "Status is required" }, { status: 400 })
     }
 
@@ -49,8 +123,7 @@ export async function PATCH(req, { params }) {
     const { data: order, error: updateError } = await supabase
       .from('orders')
       .update({ 
-        order_status: status,
-        updated_at: new Date().toISOString()
+        order_status: status
       })
       .eq('id', orderId)
       .select()
@@ -58,7 +131,7 @@ export async function PATCH(req, { params }) {
 
     if (updateError) {
       console.error("Error updating order:", updateError)
-      return NextResponse.json({ error: "Failed to update order" }, { status: 500 })
+      return NextResponse.json({ error: "Failed to update order", details: updateError.message }, { status: 500 })
     }
 
     return NextResponse.json({ 

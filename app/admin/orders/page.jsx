@@ -78,6 +78,7 @@ export default function OrdersPage() {
   // Filter orders based on search term
   const filteredOrders = orders.filter(order => 
     order.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (order.user_name && order.user_name.toLowerCase().includes(searchTerm.toLowerCase())) ||
     (order.user_email && order.user_email.toLowerCase().includes(searchTerm.toLowerCase()))
   )
 
@@ -95,7 +96,7 @@ export default function OrdersPage() {
           <div className="flex items-center justify-between p-4">
             <Button 
               variant="ghost" 
-              onClick={() => router.back()}
+              onClick={() => router.push('/admin/dashboard')}
               className="flex items-center"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
@@ -165,7 +166,7 @@ export default function OrdersPage() {
                         <tr key={order.id} className="hover:bg-gray-50">
                           <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">#{order.id.substring(0, 8)}</td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {order.user_email || 'Guest'}
+                            {order.user_name || 'Guest'}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {new Date(order.created_at).toLocaleDateString()}

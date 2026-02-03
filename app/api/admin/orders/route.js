@@ -33,7 +33,7 @@ export async function GET(req) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    // Fetch orders with their items
+    // Fetch orders with their items and user information
     const { data: orders, error: ordersError } = await supabase
       .from('orders')
       .select(`
@@ -44,6 +44,11 @@ export async function GET(req) {
           name,
           price,
           quantity
+        ),
+        users (
+          id,
+          name,
+          email
         )
       `)
       .order('created_at', { ascending: false })
@@ -61,10 +66,12 @@ export async function GET(req) {
       completedOrders: orders.filter(order => order.order_status === 'delivered').length
     }
 
-    // Format orders with items
+    // Format orders with items and user info
     const formattedOrders = orders.map(order => ({
       ...order,
-      items: order.order_items || []
+      items: order.order_items || [],
+      user_name: order.users?.name || 'Guest',
+      user_email: order.users?.email || 'Guest'
     }))
 
     return NextResponse.json({
