@@ -22,49 +22,31 @@ export default function AIAssistant() {
     setConversation(newConversation)
     
     try {
-      console.log("Testing Gemini API first...")
+      console.log("Calling AI Assistant API...")
       
-      // Test the Gemini API directly
-      const testRes = await fetch("/api/test-gemini", {
+      const res = await fetch("/api/assistant", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: q }),
+        body: JSON.stringify({ query: q }),
       })
       
-      const testData = await testRes.json()
-      console.log("Gemini test response:", testData)
+      const data = await res.json()
+      console.log("Assistant API response:", data)
       
-      if (testRes.ok && testData.success) {
-        // Gemini API works, use the real assistant
-        const res = await fetch("/api/assistant", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query: q }),
-        })
-        
-        const data = await res.json()
-        console.log("Assistant API response:", data)
-        
-        if (!res.ok) throw new Error(data?.error || "Failed")
-        
-        const aiMessage = { role: "assistant", content: data.response }
-        setConversation([...newConversation, aiMessage])
-        setA(data.response)
-        setQ("")
-      } else {
-        // Use test response if Gemini API fails
-        const aiMessage = { role: "assistant", content: testData.response || "API test failed" }
-        setConversation([...newConversation, aiMessage])
-        setA(testData.response || "API test failed")
-        setQ("")
-        
-        if (!testRes.ok) {
-          toast.error(`API Error: ${testData.error || "Unknown error"}`)
-        }
-      }
+      if (!res.ok) throw new Error(data?.error || "Failed to get response")
+      
+      const aiMessage = { role: "assistant", content: data.response }
+      setConversation([...newConversation, aiMessage])
+      setA(data.response)
+      setQ("")
+      
     } catch (err) {
       console.error("Error in AI Assistant:", err)
       toast.error(err.message || "Something went wrong")
+      
+      // Add error message to conversation
+      const errorMessage = { role: "assistant", content: "Sorry, I encountered an error. Please try again." }
+      setConversation([...newConversation, errorMessage])
     } finally {
       setLoading(false)
     }
